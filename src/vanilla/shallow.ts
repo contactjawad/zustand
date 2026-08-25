@@ -13,13 +13,28 @@ const compareEntries = (
   valueA: { entries(): Iterable<[unknown, unknown]> },
   valueB: { entries(): Iterable<[unknown, unknown]> },
 ) => {
-  const mapA = valueA instanceof Map ? valueA : new Map(valueA.entries())
-  const mapB = valueB instanceof Map ? valueB : new Map(valueB.entries())
-  if (mapA.size !== mapB.size) {
+  // Materialize entries instead of routing through `new Map(entries)`, which
+  // would dedupe legitimately repeated keys (e.g. URLSearchParams 'a=1&a=2').
+  const entriesA = valueA instanceof Map ? [...valueA] : [...valueA.entries()]
+  const entriesB = valueB instanceof Map ? [...valueB] : [...valueB.entries()]
+  if (entriesA.length !== entriesB.length) {
     return false
   }
-  for (const [key, value] of mapA) {
-    if (!mapB.has(key) || !Object.is(value, mapB.get(key))) {
+  // Order-independent multiset match so Map/Set and object-key ordering
+  // differences still compare equal.
+  const usedB = new Array(entriesB.length).fill(false)
+  for (const [keyA, valA] of entriesA) {
+    let found = false
+    for (let i = 0; i < entriesB.length; i++) {
+      if (usedB[i]) continue
+      const [keyB, valB] = entriesB[i]!
+      if (Object.is(keyA, keyB) && Object.is(valA, valB)) {
+        usedB[i] = true
+        found = true
+        break
+      }
+    }
+    if (!found) {
       return false
     }
   }

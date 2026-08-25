@@ -166,6 +166,18 @@ describe('shallow', () => {
     ).toBe(true)
   })
 
+  it('compares URLSearchParams with duplicate keys (#dup-keys)', () => {
+    expect(
+      shallow(new URLSearchParams('a=1&a=2'), new URLSearchParams('a=2')),
+    ).toBe(false)
+    expect(
+      shallow(new URLSearchParams('a=1'), new URLSearchParams('a=1&a=1')),
+    ).toBe(false)
+    expect(
+      shallow(new URLSearchParams('a=1&a=2'), new URLSearchParams('a=2&a=1')),
+    ).toBe(true)
+  })
+
   it('should work with nested arrays (#2794)', () => {
     const arr = [1, 2]
     expect(shallow([arr, 1], [arr, 1])).toBe(true)
