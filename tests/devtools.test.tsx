@@ -264,6 +264,15 @@ describe('When state changes with automatic setter inferring...', () => {
       ].join('\n'),
       expected: 'Foo',
     },
+    {
+      label:
+        'anonymous frame with @ in source URL — falls through to anonymous',
+      stack: [
+        '    at api.setState (http://localhost:5173/devtools.ts:200:5)',
+        '    at http://localhost:5173/node_modules/.vite/deps/@scope_pkg.js:10:5',
+      ].join('\n'),
+      expected: 'anonymous',
+    },
   ])(
     'infers caller name from V8 stack format — $label',
     ({ stack, expected }) => {

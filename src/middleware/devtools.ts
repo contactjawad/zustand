@@ -169,7 +169,7 @@ const removeStoreFromTrackedConnections = (
 // V8 (Chrome/Edge/Node): "at [async|new] <name> (<source>)"
 const v8StackLineRe = /^at (?:new |async )?(.+?) \(/
 // SpiderMonkey (Firefox) / JavaScriptCore (Safari): "<name>@<source>"
-const geckoStackLineRe = /^([^@]+)@/
+const geckoStackLineRe = /^([^@\s]+)@/
 
 function findCallerName(stack: string | undefined) {
   if (!stack) return undefined
